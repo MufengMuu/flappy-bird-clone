@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canvas Test</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f0f0;
+        }
+        canvas {
+            border: 1px solid #000;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas" width="400" height="300"></canvas>
+    <script>
+        console.log('Script started');
+        
+        const canvas = document.getElementById('canvas');
+        console.log('Canvas element:', canvas);
+        
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            console.log('Context:', ctx);
+            
+            if (ctx) {
+                ctx.fillStyle = '#87CEEB';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#FF0000';
+                ctx.fillRect(100, 100, 50, 50);
+                
+                ctx.fillStyle = '#000000';
+                ctx.font = '20px Arial';
+                ctx.fillText('Canvas Test', 100, 50);
+                
+                console.log('Drawing completed');
+            } else {
+                console.error('Failed to get canvas context');
+            }
+        } else {
+            console.error('Canvas element not found');
+        }
+        
+        console.log('Script ended');
+    </script>
+</body>
+</html>
