@@ -1,34 +1,45 @@
+/**
+ * Game configuration object containing all adjustable parameters
+ */
 export const CONFIG = {
-  // Game physics
+  /**
+   * Physics parameters for the game
+   */
   PHYSICS: {
-    GRAVITY: 0.5,
-    JUMP_FORCE: -10,
-    TERMINAL_VELOCITY: 10,
+    GRAVITY: 0.5,          // Downward acceleration (higher = faster fall)
+    JUMP_FORCE: -10,        // Upward force on jump (more negative = higher jump)
+    TERMINAL_VELOCITY: 10,  // Maximum falling speed
   },
   
-  // Bird properties
+  /**
+   * Bird properties
+   */
   BIRD: {
-    WIDTH: 40,
-    HEIGHT: 30,
-    INITIAL_X: 100,
-    INITIAL_Y: 200,
+    WIDTH: 40,              // Width of the bird in pixels
+    HEIGHT: 30,             // Height of the bird in pixels
+    INITIAL_X: 100,         // Starting horizontal position
+    INITIAL_Y: 200,         // Starting vertical position
   },
   
-  // Pipe properties
+  /**
+   * Pipe obstacle properties
+   */
   PIPES: {
-    WIDTH: 80,
-    GAP_HEIGHT: 150,
-    SPEED: 5,
-    SPAWN_INTERVAL: 1500, // milliseconds
-    MIN_HEIGHT: 50,
-    MAX_HEIGHT: 300,
+    WIDTH: 80,              // Width of each pipe in pixels
+    GAP_HEIGHT: 150,        // Vertical space between top and bottom pipes
+    SPEED: 5,               // Horizontal speed of pipes
+    SPAWN_INTERVAL: 1500,    // Time between pipe spawns (milliseconds)
+    MIN_HEIGHT: 50,         // Minimum height of top pipe
+    MAX_HEIGHT: 300,         // Maximum height of top pipe
   },
   
-  // Game settings
+  /**
+   * General game settings
+   */
   GAME: {
-    WIDTH: 800,
-    HEIGHT: 600,
-    BACKGROUND_COLOR: '#87CEEB',
-    GROUND_HEIGHT: 100,
+    WIDTH: 800,             // Game canvas width in pixels
+    HEIGHT: 600,            // Game canvas height in pixels
+    BACKGROUND_COLOR: '#87CEEB', // Sky background color
+    GROUND_HEIGHT: 100,     // Height of the ground in pixels
   },
 };

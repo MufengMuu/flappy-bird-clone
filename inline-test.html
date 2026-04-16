@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Inline Test</title>
+</head>
+<body style="margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f0f0f0;">
+    <div style="width: 400px; height: 300px; border: 1px solid #000; background-color: white;">
+        <h1 style="text-align: center; color: #333;">Test</h1>
+        <div id="square" style="width: 100px; height: 100px; background-color: red; margin: 20px auto;"></div>
+        <button onclick="changeColor()" style="display: block; margin: 20px auto;">Change Color</button>
+    </div>
+    <script>
+        function changeColor() {
+            var square = document.getElementById('square');
+            square.style.backgroundColor = 'blue';
+        }
+    </script>
+</body>
+</html>

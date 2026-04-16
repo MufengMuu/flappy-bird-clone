@@ -117,7 +117,7 @@
   - `human-judgement` TR-9.2: Game works correctly on deployed version
 - **Notes**: Ensure proper build settings for optimal performance
 
-## [ ] Task 10: Write README and finalize project
+## [x] Task 10: Write README and finalize project
 - **Priority**: P2
 - **Depends On**: All previous tasks
 - **Description**:

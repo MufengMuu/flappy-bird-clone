@@ -1,27 +1,205 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flappy Bird Clone</title>
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            background-color: #f0f0f0;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/               JUMP_FORCE: -10,
+                TERMINAL_VELOCITY: 10
+            },
+            BIRD: {
+                WIDTH: 40,
+                HEIGHT: 30,
+                INITIAL_X: 100,
+                INITIAL_Y: 200
+            },
+            PIPES: {
+                WIDTH: 80,
+                GAP_HEIGHT: 150,
+                SPEED: 5,
+                SPAWN_INTERVAL: 1500,
+                MIN_HEIGHT: 50,
+                MAX_HEIGHT: 300
+            },
+            GAME: {
+                WIDTH: 800,
+                HEIGHT: 600,
+                BACKGROUND_COLOR: '#87CEEB',
+                GROUND_HEIGHT: 100
+            }
+        };
+
+        let gameState = {
+            bird: {
+                x: CONFIG.BIRD.INITIAL_X,
+                y: CONFIG.BIRD.INITIAL_Y,
+                velocity: 0,
+                width: CONFIG.BIRD.WIDTH,
+                height: CONFIG.BIRD.HEIGHT
+            },
+            pipes: [],
+            score: 0,
+            gameOver: false,
+            lastPipeSpawn: 0
+        };
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = CONFIG.GAME.WIDTH;
+        canvas.height = CONFIG.GAME.HEIGHT;
+
+        function update(timestamp) {
+            if (gameState.gameOver) return;
+
+            gameState.bird.velocity += CONFIG.PHYSICS.GRAVITY;
+            if (gameState.bird.velocity > CONFIG.PHYSICS.TERMINAL_VELOCITY) {
+                gameState.bird.velocity = CONFIG.PHYSICS.TERMINAL_VELOCITY;
+            }
+            gameState.bird.y += gameState.bird.velocity;
+
+            if (gameState.bird.y + gameState.bird.height > canvas.height - CONFIG.GAME.GROUND_HEIGHT) {
+                gameState.bird.y = canvas.height - CONFIG.GAME.GROUND_HEIGHT - gameState.bird.height;
+                gameState.gameOver = true;
+            }
+
+            if (gameState.bird.y < 0) {
+                gameState.bird.y = 0;
+                gameState.bird.velocity = 0;
+            }
+
+            if (timestamp - gameState.lastPipeSpawn > CONFIG.PIPES.SPAWN_INTERVAL) {
+                const topHeight = Math.random() * (CONFIG.PIPES.MAX_HEIGHT - CONFIG.PIPES.MIN_HEIGHT) + CONFIG.PIPES.MIN_HEIGHT;
+                const bottomY = topHeight + CONFIG.PIPES.GAP_HEIGHT;
+                gameState.pipes.push({
+                    x: canvas.width,
+                    topHeight,
+                    bottomY,
+                    width: CONFIG.PIPES.WIDTH,
+                    passed: false
+                });
+                gameState.lastPipeSpawn = timestamp;
+            }
+
+            for (let i = gameState.pipes.length - 1; i >= 0; i--) {
+                const pipe = gameState.pipes[i];
+                pipe.x -= CONFIG.PIPES.SPEED;
+
+                if (
+                    gameState.bird.x < pipe.x + pipe.width &&
+                    gameState.bird.x + gameState.bird.width > pipe.x &&
+                    (gameState.bird.y < pipe.topHeight || gameState.bird.y + gameState.bird.height > pipe.bottomY)
+                ) {
+                    gameState.gameOver = true;
+                }
+
+                if (!pipe.passed && pipe.x + pipe.width < gameState.bird.x) {
+                    pipe.passed = true;
+                    gameState.score++;
+                }
+
+                if (pipe.x + pipe.width < 0) {
+                    gameState.pipes.splice(i, 1);
+                }
+            }
         }
-        canvas {
-            border: 1px solid #000;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = CONFIG.GAME.BACKGROUND_COLOR;
+            ctx.fillRect(0, 0, canvas.width, canvas.height - CONFIG.GAME.GROUND_HEIGHT);
+
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(0, canvas.height - CONFIG.GAME.GROUND_HEIGHT, canvas.width, CONFIG.GAME.GROUND_HEIGHT);
+
+            ctx.fillStyle = '#FF0000';
+            ctx.fillRect(gameState.bird.x, gameState.bird.y, gameState.bird.width, gameState.bird.height);
+
+            ctx.fillStyle = '#008000';
+            for (const pipe of gameState.pipes) {
+                ctx.fillRect(pipe.x, 0, pipe.width, pipe.topHeight);
+                ctx.fillRect(pipe.x, pipe.bottomY, pipe.width, canvas.height - pipe.bottomY - CONFIG.GAME.GROUND_HEIGHT);
+            }
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '30px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(`Score: ${gameState.score}`, canvas.width / 2, 50);
+
+            if (gameState.gameOver) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '40px Arial';
+                ctx.fillText('Game Over!', canvas.width / 2, canvas.height / 2);
+                ctx.font = '20px Arial';
+                ctx.fillText('Press space to restart', canvas.width / 2, canvas.height / 2 + 50);
+            }
         }
-    </style>
-</head>
-<body>
-    <canvas id="gameCanvas"></canvas>
-    <script src="./dist/index.js"></script>
+
+        function gameLoop(timestamp) {
+            update(timestamp);
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function resetGame() {
+            gameState = {
+                bird: {
+                    x: CONFIG.BIRD.INITIAL_X,
+                    y: CONFIG.BIRD.INITIAL_Y,
+                    velocity: 0,
+                    width: CONFIG.BIRD.WIDTH,
+                    height: CONFIG.BIRD.HEIGHT
+                },
+                pipes: [],
+                score: 0,
+                gameOver: false,
+                lastPipeSpawn: 0
+            };
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                if (gameState.gameOver) {
+                    resetGame();
+                } else {
+                    gameState.bird.velocity = CONFIG.PHYSICS.JUMP_FORCE;
+                }
+            }
+        });
+
+        window.addEventListener('touchstart', () => {
+            if (gameState.gameOver) {
+                resetGame();
+            } else {
+                gameState.bird.velocity = CONFIG.PHYSICS.JUMP_FORCE;
+            }
+        });
+
+        gameLoop(0);
+    </script>
 </body>
 </html>

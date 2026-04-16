@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flappy Bird</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f0f0;
+        }
+        canvas {
+            border: 1px solid #000;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    <script>
+        // Game configuration
+        const config = {
+            gravity: 0.5,
+            jumpForce: -10,
+            birdWidth: 40,
+            birdHeight: 30,
+            pipeWidth: 80,
+            pipeGap: 150,
+            pipeSpeed: 5,
+            pipeInterval: 1500
+        };
+
+        // Game state
+        let gameState = {
+            bird: {
+                x: 100,
+                y: 200,
+                velocity: 0
+            },
+            pipes: [],
+            score: 0,
+            gameOver: false,
+            lastPipeTime: 0
+        };
+
+        // Canvas setup
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Update game state
+        function update(timestamp) {
+            if (gameState.gameOver) return;
+
+            // Update bird position
+            gameState.bird.velocity += config.gravity;
+            gameState.bird.y += gameState.bird.velocity;
+
+            // Check ground collision
+            if (gameState.bird.y + config.birdHeight > canvas.height - 100) {
+                gameState.bird.y = canvas.height - 100 - config.birdHeight;
+                gameState.gameOver = true;
+            }
+
+            // Check ceiling collision
+            if (gameState.bird.y < 0) {
+                gameState.bird.y = 0;
+                gameState.bird.velocity = 0;
+            }
+
+            // Spawn pipes
+            if (timestamp - gameState.lastPipeTime > config.pipeInterval) {
+                const topHeight = Math.random() * 250 + 50;
+                gameState.pipes.push({
+                    x: canvas.width,
+                    topHeight: topHeight,
+                    bottomY: topHeight + config.pipeGap
+                });
+                gameState.lastPipeTime = timestamp;
+            }
+
+            // Update pipes
+            for (let i = gameState.pipes.length - 1; i >= 0; i--) {
+                const pipe = gameState.pipes[i];
+                pipe.x -= config.pipeSpeed;
+
+                // Check collision
+                if (
+                    gameState.bird.x < pipe.x + config.pipeWidth &&
+                    gameState.bird.x + config.birdWidth > pipe.x &&
+                    (gameState.bird.y < pipe.topHeight || gameState.bird.y + config.birdHeight > pipe.bottomY)
+                ) {
+                    gameState.gameOver = true;
+                }
+
+                // Check score
+                if (pipe.x + config.pipeWidth < gameState.bird.x && !pipe.scored) {
+                    pipe.scored = true;
+                    gameState.score++;
+                }
+
+                // Remove off-screen pipes
+                if (pipe.x + config.pipeWidth < 0) {
+                    gameState.pipes.splice(i, 1);
+                }
+            }
+        }
+
+        // Render game
+        function render() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw sky
+            ctx.fillStyle = '#87CEEB';
+            ctx.fillRect(0, 0, canvas.width, canvas.height - 100);
+
+            // Draw ground
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(0, canvas.height - 100, canvas.width, 100);
+
+            // Draw bird
+            ctx.fillStyle = '#FF0000';
+            ctx.fillRect(gameState.bird.x, gameState.bird.y, config.birdWidth, config.birdHeight);
+
+            // Draw pipes
+            ctx.fillStyle = '#008000';
+            for (const pipe of gameState.pipes) {
+                ctx.fillRect(pipe.x, 0, config.pipeWidth, pipe.topHeight);
+                ctx.fillRect(pipe.x, pipe.bottomY, config.pipeWidth, canvas.height - pipe.bottomY - 100);
+            }
+
+            // Draw score
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '30px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(`Score: ${gameState.score}`, canvas.width / 2, 50);
+
+            // Draw game over
+            if (gameState.gameOver) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '40px Arial';
+                ctx.fillText('Game Over!', canvas.width / 2, canvas.height / 2);
+                ctx.font = '20px Arial';
+                ctx.fillText('Press space to restart', canvas.width / 2, canvas.height / 2 + 50);
+            }
+        }
+
+        // Game loop
+        function gameLoop(timestamp) {
+            update(timestamp);
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Reset game
+        function resetGame() {
+            gameState = {
+                bird: {
+                    x: 100,
+                    y: 200,
+                    velocity: 0
+                },
+                pipes: [],
+                score: 0,
+                gameOver: false,
+                lastPipeTime: 0
+            };
+        }
+
+        // Handle input
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                if (gameState.gameOver) {
+                    resetGame();
+                } else {
+                    gameState.bird.velocity = config.jumpForce;
+                }
+            }
+        });
+
+        // Handle touch
+        window.addEventListener('touchstart', () => {
+            if (gameState.gameOver) {
+                resetGame();
+            } else {
+                gameState.bird.velocity = config.jumpForce;
+            }
+        });
+
+        // Start game
+        gameLoop(0);
+    </script>
+</body>
+</html>
